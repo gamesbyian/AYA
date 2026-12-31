@@ -86,12 +86,12 @@ object AyaTranslationKitVerifier {
 }
 
 internal object AyaTranslationDocument {
-    fun prompt(task: AyaTranslationTask, direction: String?): String = buildString {
+    fun prompt(task: AyaTranslationTask, direction: String?, origin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED): String = buildString {
         appendLine("Create an importable language or personality pack for this application.")
         appendLine("Pack type: ${task.kind.name.lowercase()}")
-        appendLine("Requested language or style: ${task.target.trim()}")
+        appendLine("Host-specified language or style: ${task.target.trim()}")
         direction?.trim()?.takeIf { it.isNotBlank() }?.let {
-            appendLine("My additional direction:")
+            appendLine(origin.label + ":")
             appendLine(it.replace("\u0000", ""))
         }
         appendLine("Use the attached application's Output schema, Source catalog, Rosetta and glossary, " +
@@ -101,8 +101,8 @@ internal object AyaTranslationDocument {
             "permission choices, safety warnings or technical facts.")
         appendLine("Produce a valid complete or explicitly partial pack in the specified output format. " +
             "Do not change application code, invent features or claim to install the result.")
-        appendLine("Make the resulting pack available for me to save. " +
-            "I will import it myself using the host's normal controls: " +
+        appendLine("Make the resulting pack available for the user to save. " +
+            "The user imports it using the host's normal controls: " +
             task.importInstructions.trim().replace("\u0000", ""))
         append("If you cannot create a compatible file, explain the limitation instead of pretending it is ready.")
     }

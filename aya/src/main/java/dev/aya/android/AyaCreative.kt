@@ -85,12 +85,12 @@ data class AyaCreativeTask(
 }
 
 internal object AyaCreativeDocument {
-    fun prompt(task: AyaCreativeTask, direction: String?): String = buildString {
-        appendLine("Please generate an actual image for me now, rather than merely writing a prompt or explaining how to generate one.")
+    fun prompt(task: AyaCreativeTask, direction: String?, origin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED): String = buildString {
+        appendLine("Please generate an actual image for the user now, rather than merely writing a prompt or explaining how to generate one.")
         appendLine("Subject: ${task.subject.trim()}")
         appendLine("Intended use: ${task.assetRole.trim()}")
         direction?.trim()?.takeIf { it.isNotBlank() }?.let {
-            appendLine("My creative direction:")
+            appendLine(origin.label + ":")
             appendLine(it.replace("\u0000", ""))
         } ?: appendLine("Creative direction: Choose an appropriate design for this subject and use.")
         appendLine("Image requirements: ${task.image.describe()}.")
@@ -98,8 +98,8 @@ internal object AyaCreativeDocument {
             appendLine("Additional host-supplied context: ${it.replace("\u0000", "")}")
         }
         appendLine("If your image generator cannot meet the exact pixel dimensions or formats, use the closest supported image and tell me what differs. Avoid cropping essential elements.")
-        appendLine("Make the generated image available for me to save on my device. Do not claim it has been imported or installed in the host app.")
-        appendLine("After saving, I will return to the app and import the artwork manually: ${task.importInstructions.trim().replace("\u0000", "")}")
+        appendLine("Make the generated image available for the user to save on my device. Do not claim it has been imported or installed in the host app.")
+        appendLine("After saving, the user returns to the app and imports the artwork manually: ${task.importInstructions.trim().replace("\u0000", "")}")
         append("If you cannot generate an image, say so explicitly. Do not pretend an image was created.")
     }
 }

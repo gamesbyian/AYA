@@ -34,6 +34,11 @@ class PacketCompilerTests(unittest.TestCase):
                 b, repeat = self.compile(profile)
                 self.assertEqual((a, report), (b, repeat))
                 self.assertIn("aya-packet/v1", a)
+                self.assertIn("Message from:", a)
+                self.assertIn("working Continue/Submit", a)
+                self.assertIn("numbered text reply fallback", a)
+                if profile in ("structured", "filesystem"):
+                    self.assertIn("actual host-local completion/verification", a)
                 self.assertIn("Excluded entries are not evidence", a) if report["excluded"] else None
                 self.assertEqual(report["sha256"], repeat["sha256"])
                 self.assertGreater(report["included"], 0)
@@ -140,6 +145,8 @@ class PacketCompilerTests(unittest.TestCase):
         self.assertIn("1:1 square", text)
         self.assertIn("Import from device", text)
         self.assertIn("FACT-003", text)
+        self.assertIn("Message from:", text)
+        self.assertIn("working Continue/Submit", text)
         self.assertLessEqual(len(text.encode("utf-16-le")) // 2, 4000)
 
     def test_text_only_fails_closed_instead_of_truncating(self):

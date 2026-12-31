@@ -27,6 +27,8 @@ class AyaCreativeDocumentTest {
         ))
         val text = AyaDocument.shareMessageFromPayload(payload)
         assertTrue(text.contains("Please generate an actual image"))
+        assertTrue(text.startsWith("Message from: ExampleHost"))
+        assertTrue(text.contains("working Continue/Submit"))
         assertTrue(text.contains("Aurora Station, Season 4"))
         assertTrue(text.contains("Blue hospital lighting"))
         assertTrue(text.contains("1:1"))
@@ -57,7 +59,7 @@ class AyaCreativeDocumentTest {
         val edited = original.replace("Secret direction", "Clean typography")
         assertTrue(AyaDocument.shareMessageFromPayload(edited).contains("Clean typography"))
         assertFalse(AyaDocument.shareMessageFromPayload(edited).contains("Secret direction"))
-        val removed = edited.replace("## User's starting question", "## User request deleted")
+        val removed = edited.replace("## Application task brief", "## User request deleted")
         assertFalse(AyaDocument.shareMessageFromPayload(removed).contains("Secret direction"))
     }
 
@@ -116,17 +118,14 @@ class AyaCreativeDocumentTest {
             question = "x".repeat(4100)
         ))
         assertEquals(null, AyaDocument.textOnlyMessageFromPayload(payload))
-        assertEquals(
-            "My full question is in the attached AYA help document.",
-            AyaDocument.shareMessageFromPayload(payload)
-        )
+        assertTrue(AyaDocument.shareMessageFromPayload(payload).startsWith("See the attached reviewed AYA document"))
     }
 
     @Test fun removingRequestHeadingDoesNotLeakTheReferenceAsPrompt() {
         val payload = AyaDocument.render(AyaRequest(
             "Host", "1", "Guide", question = "Make a blue cover.", creativeTask = task
         ))
-        val edited = payload.replace("## User's starting question", "## Request removed")
+        val edited = payload.replace("## Application task brief", "## Request removed")
         assertEquals(null, AyaDocument.textOnlyMessageFromPayload(edited))
     }
 
@@ -143,7 +142,8 @@ class AyaCreativeDocumentTest {
         val revisedPrompt = "Generate a square image with geometric lettering."
         val expanded = AyaDocument.renderWithPrompt(request, revisedPrompt)
         val extracted = AyaDocument.shareMessageFromPayload(expanded)
-        assertEquals(revisedPrompt, extracted)
+        assertTrue(extracted.contains(revisedPrompt))
+        assertTrue(extracted.contains("mixed/unknown attribution"))
         assertTrue(expanded.contains("Known guide reference"))
         assertFalse(expanded.contains("Old original direction"))
     }
@@ -152,12 +152,12 @@ class AyaCreativeDocumentTest {
         val request = AyaRequest("ExampleHost", "1.0", "Guide", creativeTask = task)
         val prompt = "Generate my image.\nKeep faces centered.\nUse 16-bit colors."
         val expanded = AyaDocument.renderWithPrompt(request, prompt)
-        assertEquals(prompt, AyaDocument.textOnlyMessageFromPayload(expanded))
+        assertTrue(AyaDocument.textOnlyMessageFromPayload(expanded)!!.contains(prompt))
     }
 
     @Test fun ordinaryHelpRemainsUnchanged() {
         val payload = AyaDocument.render(AyaRequest("App", "1", "Guide", question = "Help"))
-        assertEquals("Help", AyaDocument.shareMessageFromPayload(payload))
+        assertTrue(AyaDocument.shareMessageFromPayload(payload).contains("Help"))
         assertFalse(payload.contains("Please generate an actual image"))
     }
 }

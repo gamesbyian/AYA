@@ -3,6 +3,7 @@ name: Workflow Composer reference
 on:
   push:
     paths:
+      - 'tools/handoff_instructions.py'
       - 'tools/workflow_composer.py'
       - 'tools/workflow_composer_v1.py'
       - 'tools/test_workflow_composer.py'
@@ -11,6 +12,7 @@ on:
       - '.github/workflows/workflow-composer.yml'
   pull_request:
     paths:
+      - 'tools/handoff_instructions.py'
       - 'tools/workflow_composer.py'
       - 'tools/workflow_composer_v1.py'
       - 'tools/test_workflow_composer.py'

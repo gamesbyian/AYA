@@ -103,7 +103,7 @@ public struct AYAHelpCard: View {
             let reference = try AYAReference(
                 guide: guide, installedAppID: appID, installedVersion: appVersion
             )
-            let draft = AYAReviewDraft(reference: reference, suggestedQuestion: question)
+            let draft = AYAReviewDraft(reference: reference, suggestedQuestion: question, questionOrigin: .userEntered)
             // The sheet is driven by its own immutable payload, avoiding a
             // stale empty review when state and presentation change together.
             pendingReview = AYAPendingReview(initialText: draft.initialText)

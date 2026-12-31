@@ -26,7 +26,15 @@ class TypedWorkflowTests(unittest.TestCase):
                         result = resolve(spec, case["answers"])
                         for field, expected in case["expected"].items():
                             self.assertEqual(result[field], expected)
-                        self.assertTrue(compose(result).startswith("Task:\n"))
+                        text = compose(result, "Example Editor")
+                        self.assertTrue(text.startswith("Message from: Example Editor"))
+                        self.assertIn("Task:\n", text)
+                        self.assertIn("working Continue/Submit", text)
+                        self.assertIn("host-local completion/verification", text)
+                        self.assertEqual(result["answer_origins"], {
+                            key: "explicit selection" if key in case["answers"] else "host default"
+                            for key in result["answers"]
+                        })
 
     def test_multi_answers_canonical(self):
         forward = resolve(SPEC, {"goal": "restore", "deliverables": ["image", "notes"]})

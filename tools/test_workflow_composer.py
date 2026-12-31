@@ -26,6 +26,12 @@ class TestWorkflow(unittest.TestCase):
         a = resolve(BASE, {'task':'restore'})
         self.assertIn('Restore image', compose(a))
         self.assertEqual(a['answers']['fidelity'], 'strict')
+        self.assertEqual(a['answer_origins']['task'], 'explicit selection')
+        self.assertEqual(a['answer_origins']['fidelity'], 'host default')
+        text = compose(a, 'Example Editor')
+        self.assertIn('Message from: Example Editor', text)
+        self.assertIn('working Continue/Submit', text)
+        self.assertIn('host-local completion/verification', text)
     def test_hidden_stale_answer_ignored(self):
         a=resolve(BASE, {'task':'restore', 'comparison':'no', 'labels':'yes'})
         self.assertEqual(a['ignored_answers'], ['labels'])
@@ -141,7 +147,8 @@ class TestWorkflow(unittest.TestCase):
                     continue
                 checked += 1
                 text = compose(intent)
-                self.assertTrue(text.startswith('Task:'))
+                self.assertTrue(text.startswith('Message from:'))
+                self.assertIn('Task:', text)
                 if filename.startswith('fictional-image'):
                     if answers['fidelity'] == 'strict':
                         self.assertIn('Preserve original geometry', text)

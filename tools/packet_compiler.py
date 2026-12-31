@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 from validate_understanding import validate as validate_understanding
+from handoff_instructions import provenance, instructions
 
 SOURCE_VERSION = "aya-packet-source/v1"
 INVENTORY_VERSION = "aya-packet-inventory/v1"
@@ -243,7 +244,9 @@ def compile_packet(source: dict, inventory: dict, profiles: dict, profile: str,
         parts += ["### AYA task-specific verified packet", ""]
     def section(title, contents):
         parts.extend([heading + " " + title, "", contents, ""])
-    section("Task brief", spec["request"] + "\n\nPurpose: " + spec["purpose"] +
+    section("Task brief", provenance(host["app_name"], host["app_version"]) + "\n\n" +
+            "Application-authored task: " + spec["request"] + "\n\nPurpose: " + spec["purpose"] +
+            "\n\n" + instructions(profile) +
             "\n\nThe receiving assistant must not invent host capabilities or claim to have modified the app.")
     section("Host identity", "App: " + host["app_name"] +
             "\nPackage: " + host["app_id"] + "\nInstalled version: " + host["app_version"] +
@@ -296,7 +299,9 @@ def compile_brief(source: dict, inventory: dict, profiles: dict,
     host = source["host"]
     lines = [
         f"Task for {host['app_name']} ({host['app_id']} v{host['app_version']}):",
-        spec["request"], "", "Host-verified facts and required constraints:"
+        provenance(host["app_name"], host["app_version"]), "",
+        "Application-authored task: " + spec["request"], "", instructions(profile), "",
+        "Host-verified facts and required constraints:"
     ]
     for fact in facts:
         lines.append(f"- {fact['id']} [{fact['status']}, {fact['applies_to']}]: "

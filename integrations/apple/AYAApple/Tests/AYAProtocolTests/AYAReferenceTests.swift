@@ -40,6 +40,19 @@ final class AYAReferenceTests: XCTestCase {
         XCTAssertFalse(approved.text.contains("Explain this feature"))
     }
 
+    func testDraftProvenanceSeparatesSources() throws {
+        let reference = try AYAReference(guide: guide(), installedAppID: "org.example.lantern", installedVersion: "1.2")
+        let empty = AYAReviewDraft(reference: reference).initialText
+        XCTAssertTrue(empty.contains("Message from: Lantern (installed version 1.2)"))
+        XCTAssertTrue(empty.contains("No separate user question was supplied"))
+        XCTAssertTrue(empty.contains("working Continue/Submit"))
+        let suggestion = AYAReviewDraft(reference: reference, suggestedQuestion: "Prefill").initialText
+        XCTAssertTrue(suggestion.contains("human authorship unestablished"))
+        let typed = AYAReviewDraft(reference: reference, suggestedQuestion: "Typed", questionOrigin: .userEntered).initialText
+        XCTAssertTrue(typed.contains("User-entered text in the initial draft"))
+        XCTAssertTrue(typed.contains("Review edits may make attribution mixed or unknown"))
+    }
+
     func testFailClosedWrongPlatformIdentityAndVersion() throws {
         XCTAssertThrowsError(try AYAReference(guide: guide(platform: "android"), installedAppID: "org.example.lantern", installedVersion: "1.2"))
         XCTAssertThrowsError(try AYAReference(guide: guide(appID: "org.example.other"), installedAppID: "org.example.lantern", installedVersion: "1.2"))

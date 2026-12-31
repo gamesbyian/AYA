@@ -7,6 +7,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .handoff_instructions import provenance, instructions
+else:
+    from handoff_instructions import provenance, instructions
+
 class WorkflowError(ValueError):
     pass
 
@@ -119,13 +124,18 @@ def resolve(spec: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
             trace.append({'rule_id': rule['id'], 'decisions': sorted(rule.get('when', {})), 'section': rule['section']})
     _ensure(bool(sections['objective']), 'No objective resolved')
     return {'schema': 'aya-task-intent/v0', 'title': spec['title'], 'answers': state,
+            'answer_origins': {key: 'explicit selection' if key in answers else 'host default' for key in state},
             'ignored_answers': sorted(k for k in ignored if k in answers),
             'sections': sections, 'trace': trace}
 
-def compose(intent: dict[str, Any]) -> str:
+def compose(intent: dict[str, Any], host_name: str | None = None) -> str:
     labels = {'objective': 'Task', 'operations': 'Operations', 'constraints': 'Constraints', 'output': 'Requested output'}
-    return '\n\n'.join(f"{labels[k]}:\n" + '\n'.join(f'- {line}' for line in intent['sections'][k])
+    body = '\n\n'.join(f"{labels[k]}:\n" + '\n'.join(f'- {line}' for line in intent['sections'][k])
                        for k in labels if intent['sections'].get(k))
+    identity = host_name or ("Host application (name not supplied), workflow: " + intent['title'])
+    return (provenance(identity) + "\n\nApplication-authored resolved task; choices may reflect "
+            "explicit user selections or host defaults. Do not attribute composed prose to the user.\n\n"
+            + body + "\n\n" + instructions("structured"))
 
 def main() -> None:
     import argparse
@@ -133,12 +143,13 @@ def main() -> None:
     parser.add_argument('spec', type=Path)
     parser.add_argument('answers', type=Path)
     parser.add_argument('--trace', action='store_true')
+    parser.add_argument('--app-name', help='Public host display name, if known')
     args = parser.parse_args()
     result = resolve(json.loads(args.spec.read_text(encoding='utf-8')), json.loads(args.answers.read_text(encoding='utf-8')))
-    print(compose(result))
+    print(compose(result, args.app_name))
     if args.trace:
         print('\n--- LOCAL TRACE (not part of handoff) ---')
-        print(json.dumps({'trace': result['trace'], 'ignored_answers': result['ignored_answers']}, indent=2))
+        print(json.dumps({'trace': result['trace'], 'answer_origins': result['answer_origins'], 'ignored_answers': result['ignored_answers']}, indent=2))
 
 if __name__ == '__main__':
     main()

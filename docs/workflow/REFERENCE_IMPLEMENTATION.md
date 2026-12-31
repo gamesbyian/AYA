@@ -35,3 +35,5 @@ The reference implementation validates referenced IDs and condition values, reje
 A dedicated [GitHub Actions workflow](../../.github/workflows/workflow-composer.yml) runs the unit suite and both fictional CLI examples when relevant files change. Small finite decision spaces are enumerated in unit tests; CI success does not prove semantic prompt quality.
 
 The implementation's deliberate smallness makes a useful starting point for a future independent schema and platform-portable conformance suite. Expansion should be guided by actual host use cases and test invariants, not by speculative configurability.
+
+Both reference composers accept `--app-name` for the public host name and include the common provenance, clarification and conditional local-credential instructions in rendered task text. The local-only trace distinguishes explicit selections from host defaults without exporting unrelated raw answer values. If a name is absent the composer says so; it does not invent an app identity. Review the actual text before sharing; these remain developer-side prototypes.

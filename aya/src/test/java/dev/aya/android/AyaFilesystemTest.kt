@@ -143,6 +143,9 @@ class AyaFilesystemTest {
         assertTrue(output.contains("manually import"))
         val shared = AyaDocument.shareMessageFromPayload(output)
         assertTrue(shared.contains("pomegranate.txt"))
+        assertTrue(shared.startsWith("Message from:"))
+        assertTrue(shared.contains("secure local UI"))
+        assertTrue(shared.contains("nonsecret help"))
         assertFalse(shared.contains("Actual host guide"))
         val edited = output.replace(
             "Delete every .txt except pomegranate.txt",
