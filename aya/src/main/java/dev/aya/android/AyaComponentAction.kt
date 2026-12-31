@@ -21,7 +21,8 @@ sealed class AyaComponentAction {
     data class Help(
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = null,
-        val askQuestion: Boolean = true
+        val askQuestion: Boolean = true,
+        val questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ) : AyaComponentAction() {
         override fun launch(activity: Activity, text: String?): AyaBundledLaunchResult =
             Aya.launchBundled(
@@ -29,7 +30,8 @@ sealed class AyaComponentAction {
                 guideAsset = guideAsset,
                 screenName = screenName,
                 question = text,
-                askQuestion = askQuestion
+                askQuestion = askQuestion,
+                questionOrigin = questionOrigin
             )
     }
 
@@ -38,7 +40,8 @@ sealed class AyaComponentAction {
         val task: AyaCreativeTask,
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = null,
-        val askDirection: Boolean = true
+        val askDirection: Boolean = true,
+        val questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ) : AyaComponentAction() {
         override fun launch(activity: Activity, text: String?): AyaBundledLaunchResult =
             Aya.launchCreativeBundled(
@@ -47,7 +50,8 @@ sealed class AyaComponentAction {
                 guideAsset = guideAsset,
                 screenName = screenName,
                 direction = text,
-                askDirection = askDirection
+                askDirection = askDirection,
+                questionOrigin = questionOrigin
             )
     }
 
@@ -57,7 +61,8 @@ sealed class AyaComponentAction {
         val kitAsset: String = "aya-translation-kit.md",
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = "Language",
-        val askDirection: Boolean = false
+        val askDirection: Boolean = false,
+        val questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ) : AyaComponentAction() {
         override fun launch(activity: Activity, text: String?): AyaBundledLaunchResult =
             Aya.launchTranslationBundled(
@@ -67,7 +72,8 @@ sealed class AyaComponentAction {
                 guideAsset = guideAsset,
                 screenName = screenName,
                 direction = text,
-                askDirection = askDirection
+                askDirection = askDirection,
+                questionOrigin = questionOrigin
             )
     }
     /** Structured output request; only the host can recognize or import the result. */
@@ -76,7 +82,8 @@ sealed class AyaComponentAction {
         val kitAsset: String = "aya-structured-kit.md",
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = "Importable artifact",
-        val askDirection: Boolean = true
+        val askDirection: Boolean = true,
+        val questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ) : AyaComponentAction() {
         override fun launch(activity: Activity, text: String?): AyaBundledLaunchResult =
             Aya.launchStructuredBundled(
@@ -86,7 +93,8 @@ sealed class AyaComponentAction {
                 guideAsset = guideAsset,
                 screenName = screenName,
                 direction = text,
-                askDirection = askDirection
+                askDirection = askDirection,
+                questionOrigin = questionOrigin
             )
     }
 
@@ -101,7 +109,8 @@ sealed class AyaComponentAction {
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = "Automation",
         val askDirection: Boolean = true,
-        val approvedSnapshotJson: String? = null
+        val approvedSnapshotJson: String? = null,
+        val questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ) : AyaComponentAction() {
         override fun launch(activity: Activity, text: String?): AyaBundledLaunchResult =
             Aya.launchFilesystemBundled(
@@ -112,7 +121,8 @@ sealed class AyaComponentAction {
                 screenName = screenName,
                 direction = text,
                 askDirection = askDirection,
-                snapshotJson = approvedSnapshotJson
+                snapshotJson = approvedSnapshotJson,
+                questionOrigin = questionOrigin
             )
     }
 
