@@ -12,6 +12,8 @@ Every profile uses [the same authoring standard](AUTHORING_STANDARD.md) and type
 | **translation** | Generate language, style and terminology packs | Source catalog, Rosetta, placeholders, locales, protected actions, genuine importer | Keys and placeholders preserved, accurate destructive semantics, grammatical tests |
 | **filesystem** | Create a manually imported file automation recipe | Exact parser schema, backend matrix, scope, destructive safeguards, clarification policy, optional consented snapshot | Correct host-compatible recipe and explicit user safeguards; no presumed execution |
 
+**Across every profile:** if the task asks the receiving agent to collect user answers, apply the [Agent-presented questionnaires](../workflow/AGENT_QUESTIONNAIRES.md) contract in the actual brief, including accessible real controls/submission and plain-text fallback. The agent can research verifiable public facts where appropriate, but no secret collection or inferred permission.
+
 ## Help
 
 Use the existing [AYA-RAS 12-section document](../reference/INDEX.md) as the canonical app guide. A compiled packet is an optional verified supplement selected for a particular support journey, never a replacement that strips necessary troubleshooting or version truth. A short task request should reference the user's original question, while the full document supplies guidance for available/unknown/conditional cases. The host does not provide unauthorized diagnostic information.
