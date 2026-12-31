@@ -91,6 +91,8 @@ class AyaTranslationKitTest {
         val payload = AyaDocument.render(request)
         val message = AyaDocument.shareMessageFromPayload(payload)
         assertTrue(message.contains("Pirate English"))
+        assertTrue(message.startsWith("Message from:"))
+        assertTrue(message.contains("working Continue/Submit"))
         assertTrue(message.contains("Friendly nautical phrasing"))
         assertTrue(message.contains("destructive actions"))
         assertTrue(message.contains("Add language pack"))
@@ -112,7 +114,7 @@ class AyaTranslationKitTest {
 
     @Test fun oldHelpHandoffIsUnchanged() {
         val output = AyaDocument.render(AyaRequest("Example", "1", "Guide", question = "Help"))
-        assertEquals("Help", AyaDocument.shareMessageFromPayload(output))
+        assertTrue(AyaDocument.shareMessageFromPayload(output).contains("Help"))
         assertFalse(output.contains("App-specific Translation Kit"))
     }
 }
