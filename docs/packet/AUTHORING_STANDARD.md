@@ -39,6 +39,10 @@ Make a **task-first quick reference** (short enough to fit a recipient's ordinar
 
 **Important implementation boundary:** the compiler can also produce a size-checked text-only brief using `--brief-output`, with all selected facts and dependencies (failure on >4000 Android UTF-16 code units). It does not automatically populate the Android `EXTRA_TEXT` channel, choose a model, or strip source content from a sent attachment. Host authors must independently test the actual Android final-review payload for each module and recipient. Do not claim that putting a reference in a ZIP or a repository URL means the assistant read it.
 
+### Questionnaires in the receiving assistant
+
+Whenever a task asks the receiving agent to interview the user, follow the [Agent-presented questionnaires](../workflow/AGENT_QUESTIONNAIRES.md) contract. Put its accessible interactive text/selection controls, functional submission and text fallback instructions in the actual task brief (including every offered compact variant). Research resolvable public facts first where appropriate; preserve uncertainty, optionality, review and local-only secrets. This applies across module profiles and does not depend on a shipping workflow composer or guarantee recipient UI capabilities.
+
 ## 5. Preserve meaning, dependencies and limits
 
 Compile a full profile or select stable IDs with `--select`; the compiler recursively includes dependencies plus each profile's `always_include` set. Fail on missing IDs, cycles, expired external facts, unidentifiable evidence or byte overflow. If a source claim changes, invalidate every dependent profile and held-out case. Keep the returned SHA-256 and source revision in QA records.

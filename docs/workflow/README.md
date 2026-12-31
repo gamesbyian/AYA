@@ -8,6 +8,8 @@ A **standard-library Python reference composer** and runnable fictional fixture 
 
 An experimental [typed v1 composition contract](TYPED_V1.md) extends the earlier single-choice prototype with booleans, multi-select, nested conditions, ordered clauses, and machine-readable conformance cases. Both remain developer-side reference implementations, not platform SDK integrations.
 
+**Receiving-agent interviews:** [Agent-presented questionnaires](AGENT_QUESTIONNAIRES.md) is the shared normative authoring contract for tasks that ask the external assistant to gather answers, including research-then-interview configuration authoring. Prefer actual accessible text/selection controls and functional submission in the recipient, with text fallback. This is distinct from optional host-side pre-handoff composition and does not require a new composer runtime.
+
 ## Begin here
 
 1. Discover the host's actual user goals, supported capabilities and vocabulary using [Application Understanding](../understanding/README.md). Distinguish intended, implemented, observed and expected behavior.

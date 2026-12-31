@@ -91,6 +91,12 @@ The host integration must document:
 
 A strict-root native format must be returned unchanged: do **not** wrap it in an AYA envelope or append explanation fields unless the verified importer specifically permits that. Any agent-side caveats belong outside the import file. The host must treat all generated content as untrusted and must never execute arbitrary generated code or destructive operations solely because a schema accepts the file.
 
+## Research-and-interview configuration tasks
+
+For a host that imports configuration files, the brief may ask the chosen agent to research reliable public documentation, identify unresolved requirements, collect user preferences through an accessible [interactive questionnaire](workflow/AGENT_QUESTIONNAIRES.md) with real input/selection/submit controls where available, then produce a configuration file for one or several supported targets. Include actual installed-version schema, field interactions, context-specific support and verification limits. Distinguish public evidence, user answers, optional/unset values and unknowns; never solicit secrets, invent fields or treat a suggested default or questionnaire submission as authorization to apply. Keep explanations and sources outside the native file, unless the schema explicitly accepts them. A user-authorized save/return and independent host parser, impact preview, authentication and activation remain separate.
+
+No new SDK runtime is needed for this task pattern: use the existing editable brief and exact-version kit, including the question/response guidance in the Agent clarification and safety section. Test both rich-control and readable text-fallback instructions, conditional choices, incomplete inputs, and native-imported sample files as required by the common questionnaire contract. Actual receiving-agent interaction and artifact generation remain separate controlled-trial evidence.
+
 ## Transport-agnostic authoring and delivery
 
 Use a platform-appropriate, user-approved path:
