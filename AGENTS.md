@@ -30,6 +30,8 @@ Read [AYA-AUF](docs/understanding/README.md), [concept modelling](docs/understan
 
 ## Cross-module packet authoring
 
+The [message provenance contract](docs/packet/PROVENANCE.md) is owner-approved and universal. Maintain a common host-origin declaration and explicit source distinctions for actual user input/selection, app-generated defaults and mixed/unknown edits in every actual reviewed handoff variant. New or changed module/adapter/packet paths must satisfy it; reconcile existing paths using the common owner, not per-host duplication. Verify actual transmitted bytes and controlled recipient behavior separately; no permission or identity attestation from a declaration.
+
 Read [Common Packet Authoring Standard](docs/packet/AUTHORING_STANDARD.md), [module profiles](docs/packet/PROFILES.md) and [compiler usage](docs/packet/README.md) when changing or adding any host-to-agent information packet. Keep independent source-derived inventory, atomic host facts with source evidence and profile dependencies, actual output contracts, contextual examples/negative examples and source freshness. Run the compiler and regression tests, verify high-risk facts against the installed binary, and reject silent truncation or missing protective dependencies. A structural green check does not establish truth or provider ingestion. Never infer receiver success or monitor production agent responses.
 
 ## Documentation is a release-critical feature
