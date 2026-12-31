@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 from tools.validate_spatial_composition import validate
+from tools.render_spatial_brief import render_brief
 
 FIXTURE = Path(__file__).resolve().parent.parent / "docs/spatial/examples/mechanical-room.json"
 
@@ -21,6 +22,16 @@ class SpatialCompositionTests(unittest.TestCase):
 
     def test_valid_example(self):
         self.assertEqual([], validate(self.packet))
+
+    def test_companion_brief_has_origin_questionnaire_and_no_private_paths(self):
+        text = render_brief(self.packet, "Example Visualizer", "2")
+        self.assertTrue(text.startswith("Message from: Example Visualizer (installed version 2)"))
+        self.assertIn("working Continue/Submit", text)
+        self.assertIn("never claim engineering", text)
+        self.assertNotIn(self.packet["source"]["path"], text)
+        self.packet["format"] = "aya-spatial-composition/v2"
+        with self.assertRaises(ValueError):
+            render_brief(self.packet, "Example Visualizer")
 
     def test_unknown_version(self):
         self.assert_rejected(lambda x: x.update(format="aya-spatial-composition/v2"))
