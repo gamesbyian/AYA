@@ -18,7 +18,7 @@ sealed class AyaComponentAction {
     abstract fun launch(activity: Activity, text: String? = null): AyaBundledLaunchResult
 
     /** Help action for existing buttons, menus, nodes and visual workflows. */
-    data class Help(
+    data class Help @JvmOverloads constructor(
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = null,
         val askQuestion: Boolean = true,
@@ -36,7 +36,7 @@ sealed class AyaComponentAction {
     }
 
     /** Image generation; host supplies verified constraints and manual import steps. */
-    data class GenerateImage(
+    data class GenerateImage @JvmOverloads constructor(
         val task: AyaCreativeTask,
         val guideAsset: String = "aya-guide.md",
         val screenName: String? = null,
@@ -56,7 +56,7 @@ sealed class AyaComponentAction {
     }
 
     /** Language/personality pack handoff; the host alone validates imported packs. */
-    data class Translation(
+    data class Translation @JvmOverloads constructor(
         val task: AyaTranslationTask,
         val kitAsset: String = "aya-translation-kit.md",
         val guideAsset: String = "aya-guide.md",
@@ -77,7 +77,7 @@ sealed class AyaComponentAction {
             )
     }
     /** Structured output request; only the host can recognize or import the result. */
-    data class Structured(
+    data class Structured @JvmOverloads constructor(
         val task: AyaStructuredTask,
         val kitAsset: String = "aya-structured-kit.md",
         val guideAsset: String = "aya-guide.md",
@@ -103,7 +103,7 @@ sealed class AyaComponentAction {
      * The optional snapshot is host-scanned, explicitly approved by the user,
      * identity-checked, and never interpreted or executed by AYA.
      */
-    data class Filesystem(
+    data class Filesystem @JvmOverloads constructor(
         val task: AyaFilesystemTask,
         val kitAsset: String = "aya-filesystem-kit.md",
         val guideAsset: String = "aya-guide.md",
