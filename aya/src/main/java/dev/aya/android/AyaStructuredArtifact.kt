@@ -99,14 +99,14 @@ object AyaStructuredKitVerifier {
 }
 
 internal object AyaStructuredDocument {
-    fun prompt(task: AyaStructuredTask, direction: String?): String = buildString {
+    fun prompt(task: AyaStructuredTask, direction: String?, origin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED): String = buildString {
         appendLine("Create a host-importable " + task.artifactRole.trim() + " as a data file.")
         appendLine("The host reports its importer expects " + task.fileExtension +
             " (" + task.mimeType + "), schema/version " + task.schemaVersion.trim() + ".")
         direction?.trim()?.takeIf { it.isNotBlank() }?.let {
-            appendLine("My requested design or output:")
+            appendLine(origin.label + ":")
             appendLine(it.replace("\u0000", ""))
-        } ?: appendLine("Ask what artifact I want to create before generating a file.")
+        } ?: appendLine("Ask the user what artifact they want to create before generating a file.")
         appendLine("Use only the source-derived attached host schema and documented semantics: " +
             "types, bounds, field dependencies, conditional behavior, overrides and defaults.")
         appendLine("Clarify material ambiguity and contradictory requirements; never invent an " +
@@ -116,7 +116,7 @@ internal object AyaStructuredDocument {
             "code or explanatory fields unless the importer explicitly accepts them.")
         appendLine("The host must independently validate and preview the resulting file. " +
             "Do not claim the file was installed, activated, tested or successfully imported.")
-        append("Make the file available for me to save and manually import using: " +
+        append("Make the file available for the user to save and manually import using: " +
             task.importInstructions.trim())
     }
 }
