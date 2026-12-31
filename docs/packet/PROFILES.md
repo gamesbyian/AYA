@@ -14,6 +14,8 @@ Every profile uses [the same authoring standard](AUTHORING_STANDARD.md) and type
 
 **Across every profile:** if the task asks the receiving agent to collect user answers, apply the [Agent-presented questionnaires](../workflow/AGENT_QUESTIONNAIRES.md) contract in the actual brief, including accessible real controls/submission and plain-text fallback. The agent can research verifiable public facts where appropriate, but no secret collection or inferred permission.
 
+**Across every profile including future additions:** [AYA message provenance and three-party conversation](PROVENANCE.md) requires host attribution, explicit distinctions for actual human entries/selections and mixed edits, and natural agent explanation without assuming the user wrote or read the material. Preserve it in every independently usable handoff variant; it conveys no privileged authority.
+
 ## Help
 
 Use the existing [AYA-RAS 12-section document](../reference/INDEX.md) as the canonical app guide. A compiled packet is an optional verified supplement selected for a particular support journey, never a replacement that strips necessary troubleshooting or version truth. A short task request should reference the user's original question, while the full document supplies guidance for available/unknown/conditional cases. The host does not provide unauthorized diagnostic information.

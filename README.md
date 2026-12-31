@@ -85,6 +85,10 @@ The [AYA Application Understanding Framework](docs/understanding/README.md) teac
 
 When an AYA task needs the receiving agent to gather answers, follow the [common agent-presented questionnaire contract](docs/workflow/AGENT_QUESTIONNAIRES.md): research appropriate verifiable facts first, request only unresolved user decisions, prefer accessible text entry, selection controls and working submission where the agent's interface supports them, and fall back to a numbered text questionnaire. Structured-file tasks can then request the host's real configuration format. This is agent-facing authoring guidance, not an AYA questionnaire runtime or a guarantee of provider behavior.
 
+## Message provenance: the app, the person and the agent
+
+AYA's [common message provenance contract](docs/packet/PROVENANCE.md) requires a plain-language host-origin declaration and separate attribution for application instructions, genuine user input/selections and mixed edits. Sharing an app-generated question does not make the person its author or establish that they read it; the recipient should explain the app's request naturally and ask the person for missing decisions. This is a universal authoring and implementation requirement across modules, not a guarantee of current adapter or external assistant compliance.
+
 ## Packet authoring across modules
 
 AYA has a [common Packet Authoring Standard](docs/packet/AUTHORING_STANDARD.md) and [five module profiles](docs/packet/PROFILES.md) covering Help, Creative, Structured Artifact, Translation Kit and Filesystem Automation. Developers define source-backed atomic host facts, an independent inventory, module-specific output contracts and negative examples. The offline [packet compiler](tools/packet_compiler.py) deterministically creates scoped, provenance-marked, dependency-complete context packets and explicitly reports omitted facts; it refuses stale external claims and oversized exports. See [quickstart and fictional fixtures](docs/packet/README.md).

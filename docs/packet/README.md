@@ -8,6 +8,8 @@ The [Packet Authoring Standard](AUTHORING_STANDARD.md) governs how every AYA mod
 
 Use [AYA-AUF](../understanding/README.md) to recover the app's purpose and conceptual relationships before compiling fact packets. Directors can clarify intended semantics through the [Director Consultation Protocol](../understanding/CONSULTATION.md). AUF validation is independent of the compiler and cannot convert director wishes into verified implementation facts.
 
+**Common message provenance:** [AYA message provenance and three-party conversation](PROVENANCE.md) distinguishes host-authored material, human input/choices and agent-derived results. Apply the common declaration to the actual reviewed packet, compact and manual text variants; sharing is not proof of authorship, knowledge or additional permission.
+
 ## Contract and architecture
 
 AYA's **host developer** owns authoring and approval. The user's preferred assistant receives an explicitly reviewed packet and task. AYA does not access the app's secrets, scrape its UI, observe agent replies or import the result.

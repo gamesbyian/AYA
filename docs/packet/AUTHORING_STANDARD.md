@@ -39,6 +39,10 @@ Make a **task-first quick reference** (short enough to fit a recipient's ordinar
 
 **Important implementation boundary:** the compiler can also produce a size-checked text-only brief using `--brief-output`, with all selected facts and dependencies (failure on >4000 Android UTF-16 code units). It does not automatically populate the Android `EXTRA_TEXT` channel, choose a model, or strip source content from a sent attachment. Host authors must independently test the actual Android final-review payload for each module and recipient. Do not claim that putting a reference in a ZIP or a repository URL means the assistant read it.
 
+### Message provenance and human authorship
+
+Follow the [AYA message provenance and three-party conversation](PROVENANCE.md) contract in all modules and actual transmitted variants. Declare the originating host and distinguish application-authored task/reference/defaults from actual user-entered text, explicit selections and mixed/unknown edits. Authorize transfer through existing exact preview; do not infer human authorship, knowledge, preference or additional permission. Teach the recipient to address the human naturally while attributing application-generated requests to the app. Verify after editing and in compact/copy/share variants, preserving existing bounds. No higher-priority instruction role, automatic conversation access or recipient enforcement is implied.
+
 ### Questionnaires in the receiving assistant
 
 Whenever a task asks the receiving agent to interview the user, follow the [Agent-presented questionnaires](../workflow/AGENT_QUESTIONNAIRES.md) contract. Put its accessible interactive text/selection controls, functional submission and text fallback instructions in the actual task brief (including every offered compact variant). Research resolvable public facts first where appropriate; preserve uncertainty, optionality, review and local-only secrets. This applies across module profiles and does not depend on a shipping workflow composer or guarantee recipient UI capabilities.
