@@ -31,7 +31,8 @@ data class AyaRequest(
     val filesystemKit: String? = null,
     val filesystemSnapshot: String? = null,
     val structuredTask: AyaStructuredTask? = null,
-    val structuredKit: String? = null
+    val structuredKit: String? = null,
+    val questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
 )
 
 /**
@@ -44,9 +45,12 @@ object AyaDocument {
      * edited preview. Never forward a pre-edit question removed by the user.
      * The complete, self-contained help package is in EXTRA_STREAM.
      */
+    internal const val TASK_HEADING = "## Application task brief"
+    private const val ATTACHED_NOTICE = "See the attached reviewed AYA document for the complete application request and its attribution. Confirm the person's actual intent."
+
     private fun requestFromReviewedPayload(payload: String): String? {
         val lines = payload.lineSequence().toList()
-        val index = lines.indexOfFirst { it.trim() == "## User's starting question" }
+        val index = lines.indexOfFirst { it.trim() == TASK_HEADING || it.trim() == "## User's starting question" }
         if (index < 0) return null
         // The prompt may contain its own Markdown subheadings. Stop only at
         // exact AYA envelope headings, not at arbitrary user-authored headings.
@@ -63,10 +67,12 @@ object AyaDocument {
         val prompt = requestFromReviewedPayload(payload)
         if (prompt != null) {
             return if (prompt.length <= 4000) prompt
-                else "My full question is in the attached AYA help document."
+                else ATTACHED_NOTICE
         }
         // Derive fallback ONLY from final reviewed content, never pre-edit state.
-        return payload.take(2400)
+        return if (payload.contains("## App-specific reference") ||
+            payload.contains("## Instructions for reading the reference") || payload.length > 4000) ATTACHED_NOTICE
+            else payload.trim()
     }
 
     /**
@@ -87,6 +93,34 @@ object AyaDocument {
         return text.takeIf { it.isNotBlank() && it.length <= 4000 }
     }
 
+    /** The exact reviewed compact task, before any guide is attached. */
+    internal fun taskBrief(request: AyaRequest): String = buildString {
+        appendLine(AyaHandoffInstructions.provenance(request.appName, request.appVersion))
+        appendLine()
+        val body = request.translationTask?.let {
+            AyaTranslationDocument.prompt(it, request.question, request.questionOrigin)
+        } ?: request.filesystemTask?.let {
+            AyaFilesystemDocument.prompt(it, request.question, request.questionOrigin)
+        } ?: request.structuredTask?.let {
+            AyaStructuredDocument.prompt(it, request.question, request.questionOrigin)
+        } ?: request.creativeTask?.let {
+            AyaCreativeDocument.prompt(it, request.question, request.questionOrigin)
+        } ?: request.question?.trim()?.takeIf { it.isNotBlank() }?.let {
+            "${request.questionOrigin.label}:\n$it"
+        } ?: "Application-generated starting request: Help me understand and use this application. No separate user question was supplied."
+        appendLine(body)
+        if (request.question.isNullOrBlank() && (request.creativeTask != null ||
+            request.translationTask != null || request.structuredTask != null || request.filesystemTask != null)) {
+            appendLine("No separate user direction was supplied.")
+        }
+        appendLine()
+        appendLine(AyaHandoffInstructions.QUESTIONS)
+        if (request.structuredTask != null || request.filesystemTask != null) {
+            appendLine()
+            appendLine(AyaHandoffInstructions.CREDENTIALS)
+        }
+    }.trim().replace("\u0000", "")
+
     fun render(request: AyaRequest): String = renderWithPrompt(request, null)
 
     /**
@@ -105,17 +139,14 @@ object AyaDocument {
                 appendLine("Current screen (host supplied): ${clean(it)}")
             }
             appendLine()
-            appendLine("## User's starting question")
-            appendLine(clean(approvedPrompt ?: request.translationTask?.let {
-                AyaTranslationDocument.prompt(it, request.question)
-            } ?: request.filesystemTask?.let {
-                AyaFilesystemDocument.prompt(it, request.question)
-            } ?: request.structuredTask?.let {
-                AyaStructuredDocument.prompt(it, request.question)
-            } ?: request.creativeTask?.let {
-                AyaCreativeDocument.prompt(it, request.question)
-            } ?: request.question?.takeIf { it.isNotBlank() }
-                ?: "Help me understand and use this application."))
+            appendLine(TASK_HEADING)
+            // The full guide is a fresh review; do not regenerate deleted direction.
+            val brief = approvedPrompt?.let {
+                if (it.startsWith("Message from:")) it
+                else AyaHandoffInstructions.provenance(request.appName, request.appVersion) +
+                    "\n\nPreviously reviewed request (mixed/unknown attribution):\n" + it
+            } ?: taskBrief(request)
+            appendLine(clean(brief))
             appendLine()
             appendLine("## Instructions for reading the reference")
             appendLine(
@@ -291,7 +322,13 @@ object Aya {
                 // Post after the question dialog has dismissed before opening preview.
                 activity.window?.decorView?.post {
                     if (!activity.isFinishing && !activity.isDestroyed) {
-                        launch(activity, request.copy(question = edited))
+                        val original = request.question?.trim()?.ifBlank { null }
+                        val origin = when {
+                            edited == original -> request.questionOrigin
+                            original == null -> AyaInputOrigin.USER_ENTERED
+                            else -> AyaInputOrigin.MIXED_OR_UNKNOWN
+                        }
+                        launch(activity, request.copy(question = edited, questionOrigin = origin))
                     }
                 }
             }
@@ -344,7 +381,7 @@ object Aya {
         val prompt = EditText(activity).apply {
             hint = "Image generation request to share"
             contentDescription = "Edit the image request before sharing"
-            setText(AyaCreativeDocument.prompt(task, request.question))
+            setText(AyaDocument.taskBrief(request))
             setSelection(0)
             minLines = 7
             gravity = Gravity.TOP or Gravity.START
@@ -363,6 +400,8 @@ object Aya {
                 val approved = prompt.text.toString().trim()
                 if (approved.isBlank()) {
                     toast(activity, "Enter an image request before copying.")
+                } else if (approved.length > 4000) {
+                    toast(activity, "Request is over 4000 characters. Shorten it or choose Full guide.")
                 } else {
                     copyToClipboard(activity, approved)
                 }
@@ -543,10 +582,11 @@ object Aya {
         guideAsset: String = "aya-guide.md",
         screenName: String? = null,
         question: String? = null,
-        askQuestion: Boolean = true
+        askQuestion: Boolean = true,
+        questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ): AyaBundledLaunchResult = launchBundledInternal(
         activity, guideAsset, screenName, question, askQuestion, creativeTask = null,
-        translationTask = null, translationKitAsset = null
+        translationTask = null, translationKitAsset = null, questionOrigin = questionOrigin
     )
 
     /**
@@ -560,10 +600,11 @@ object Aya {
         guideAsset: String = "aya-guide.md",
         screenName: String? = null,
         direction: String? = null,
-        askDirection: Boolean = true
+        askDirection: Boolean = true,
+        questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ): AyaBundledLaunchResult = launchBundledInternal(
         activity, guideAsset, screenName, direction, askDirection, creativeTask = task,
-        translationTask = null, translationKitAsset = null
+        translationTask = null, translationKitAsset = null, questionOrigin = questionOrigin
     )
 
     /**
@@ -578,10 +619,11 @@ object Aya {
         guideAsset: String = "aya-guide.md",
         screenName: String? = "Language",
         direction: String? = null,
-        askDirection: Boolean = false
+        askDirection: Boolean = false,
+        questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ): AyaBundledLaunchResult = launchBundledInternal(
         activity, guideAsset, screenName, direction, askDirection,
-        creativeTask = null, translationTask = task, translationKitAsset = kitAsset
+        creativeTask = null, translationTask = task, translationKitAsset = kitAsset, questionOrigin = questionOrigin
     )
 
     /** Creates a reviewed, one-way recipe-authoring handoff; no filesystem access in AYA. */
@@ -593,11 +635,13 @@ object Aya {
         screenName: String? = "Automation",
         direction: String? = null,
         askDirection: Boolean = true,
-        snapshotJson: String? = null
+        snapshotJson: String? = null,
+        questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ): AyaBundledLaunchResult = launchBundledInternal(
         activity, guideAsset, screenName, direction, askDirection,
         creativeTask = null, translationTask = null, translationKitAsset = null,
-        filesystemTask = task, filesystemKitAsset = kitAsset, filesystemSnapshot = snapshotJson
+        filesystemTask = task, filesystemKitAsset = kitAsset, filesystemSnapshot = snapshotJson,
+        questionOrigin = questionOrigin
     )
 
     /** Creates a one-way structured-file request; host validation and import stay separate. */
@@ -608,11 +652,12 @@ object Aya {
         guideAsset: String = "aya-guide.md",
         screenName: String? = "Importable artifact",
         direction: String? = null,
-        askDirection: Boolean = true
+        askDirection: Boolean = true,
+        questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ): AyaBundledLaunchResult = launchBundledInternal(
         activity, guideAsset, screenName, direction, askDirection,
         creativeTask = null, translationTask = null, translationKitAsset = null,
-        structuredTask = task, structuredKitAsset = kitAsset
+        structuredTask = task, structuredKitAsset = kitAsset, questionOrigin = questionOrigin
     )
 
     @Suppress("DEPRECATION")
@@ -629,7 +674,8 @@ object Aya {
         filesystemKitAsset: String? = null,
         filesystemSnapshot: String? = null,
         structuredTask: AyaStructuredTask? = null,
-        structuredKitAsset: String? = null
+        structuredKitAsset: String? = null,
+        questionOrigin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED
     ): AyaBundledLaunchResult {
         if (guideAsset.isBlank() || guideAsset.startsWith("/") || ".." in guideAsset) {
             return AyaBundledLaunchResult.Rejected("Invalid guide asset path.")
@@ -766,7 +812,8 @@ object Aya {
                         filesystemKit = fileKit,
                         filesystemSnapshot = snapshot,
                         structuredTask = structuredTask,
-                        structuredKit = structuredKit
+                        structuredKit = structuredKit,
+                        questionOrigin = questionOrigin
                     )
                     if (AyaDocument.render(request).toByteArray(Charsets.UTF_8).size > MAX_SHARE_BYTES) {
                         AyaBundledLaunchResult.Rejected("AYA package exceeds the 2 MiB sharing limit.")
