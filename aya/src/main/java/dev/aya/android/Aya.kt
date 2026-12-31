@@ -18,7 +18,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /** Every value must be deliberately supplied by the host; AYA collects no app state. */
-data class AyaRequest(
+data class AyaRequest @JvmOverloads constructor(
     val appName: String,
     val appVersion: String,
     val guide: String,
@@ -577,6 +577,7 @@ object Aya {
      * indicates the local review UI (when askQuestion=false). Neither result
      * implies a successful recipient import or a new conversation.
      */
+    @JvmOverloads
     fun launchBundled(
         activity: Activity,
         guideAsset: String = "aya-guide.md",
@@ -594,6 +595,7 @@ object Aya {
      * validation and the same editable, user-controlled one-way share flow.
      * direction is the user's prose; the host owns the validated asset spec.
      */
+    @JvmOverloads
     fun launchCreativeBundled(
         activity: Activity,
         task: AyaCreativeTask,
@@ -612,6 +614,7 @@ object Aya {
      * validation and import remain entirely within the host application.
      * Both the AYA-RAS guide and translation kit must match the installed APK.
      */
+    @JvmOverloads
     fun launchTranslationBundled(
         activity: Activity,
         task: AyaTranslationTask,
@@ -627,6 +630,7 @@ object Aya {
     )
 
     /** Creates a reviewed, one-way recipe-authoring handoff; no filesystem access in AYA. */
+    @JvmOverloads
     fun launchFilesystemBundled(
         activity: Activity,
         task: AyaFilesystemTask,
@@ -645,6 +649,7 @@ object Aya {
     )
 
     /** Creates a one-way structured-file request; host validation and import stay separate. */
+    @JvmOverloads
     fun launchStructuredBundled(
         activity: Activity,
         task: AyaStructuredTask,
