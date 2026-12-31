@@ -138,6 +138,9 @@ class AyaStructuredArtifactTest {
         ))
         assertTrue(output.contains("App-specific Structured Artifact Kit"))
         assertTrue(output.contains("schema/version chart-3"))
+        assertTrue(output.contains("working Continue/Submit"))
+        assertTrue(output.contains("actual host-local completion/verification experience"))
+        assertTrue(output.contains("Invite the person back"))
         assertTrue(output.contains("The host reports its importer expects"))
         assertFalse(output.contains("The verified host importer"))
         assertTrue(output.contains("without adding an AYA wrapper"))
@@ -146,6 +149,8 @@ class AyaStructuredArtifactTest {
         val edited = output.replace("categorical horizontal", "stacked vertical")
         val message = AyaDocument.shareMessageFromPayload(edited)
         assertTrue(message.contains("stacked vertical"))
+        assertTrue(message.startsWith("Message from:"))
+        assertTrue(message.contains("credential-requirement hints"))
         assertFalse(message.contains("categorical horizontal"))
         assertFalse(message.contains("Verified application guide"))
     }
