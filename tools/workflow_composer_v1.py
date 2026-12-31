@@ -4,6 +4,11 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
+if __package__:
+    from .handoff_instructions import provenance, instructions
+else:
+    from handoff_instructions import provenance, instructions
+
 SECTIONS = ("objective", "operations", "constraints", "output")
 
 
@@ -207,14 +212,19 @@ def resolve(spec: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
         trace.append({"rule_id": rid, "section": rule["section"], "decisions": refs_used})
     require(bool(sections["objective"]), "no objective resolved")
     return {"schema": "aya-task-intent/v1", "title": spec["title"], "answers": state,
+            "answer_origins": {key: "explicit selection" if key in answers else "host default" for key in state},
             "ignored_answers": sorted(ignored), "sections": sections, "trace": trace}
 
 
-def compose(intent: dict[str, Any]) -> str:
+def compose(intent: dict[str, Any], host_name: str | None = None) -> str:
     labels = {"objective": "Task", "operations": "Operations",
               "constraints": "Constraints", "output": "Requested output"}
-    return "\n\n".join(labels[s] + ":\n" + "\n".join("- " + line for line in intent["sections"][s])
+    body = "\n\n".join(labels[s] + ":\n" + "\n".join("- " + line for line in intent["sections"][s])
                        for s in SECTIONS if intent["sections"].get(s))
+    identity = host_name or ("Host application (name not supplied), workflow: " + intent["title"])
+    return (provenance(identity) + "\n\nApplication-authored resolved task; choices may reflect "
+            "explicit user selections or host defaults. Do not attribute composed prose to the user.\n\n"
+            + body + "\n\n" + instructions("structured"))
 
 
 def main() -> None:
@@ -225,13 +235,14 @@ def main() -> None:
     parser.add_argument("spec", type=Path)
     parser.add_argument("answers", type=Path)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--app-name", help="Public host display name, if known")
     args = parser.parse_args()
     intent = resolve(json.loads(args.spec.read_text(encoding="utf-8")),
                      json.loads(args.answers.read_text(encoding="utf-8")))
-    print(compose(intent))
+    print(compose(intent, args.app_name))
     if args.trace:
         print("\n--- LOCAL TRACE (not part of handoff) ---")
-        print(json.dumps({"trace": intent["trace"], "ignored_answers": intent["ignored_answers"]}, indent=2))
+        print(json.dumps({"trace": intent["trace"], "answer_origins": intent["answer_origins"], "ignored_answers": intent["ignored_answers"]}, indent=2))
 
 
 if __name__ == "__main__":
