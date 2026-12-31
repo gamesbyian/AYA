@@ -135,13 +135,13 @@ object AyaFilesystemSnapshotVerifier {
 }
 
 internal object AyaFilesystemDocument {
-    fun prompt(task: AyaFilesystemTask, direction: String?): String = buildString {
+    fun prompt(task: AyaFilesystemTask, direction: String?, origin: AyaInputOrigin = AyaInputOrigin.HOST_SUPPLIED): String = buildString {
         appendLine("AUTHOR an importable " + task.recipePurpose.trim() + " as a data file.")
         val goal = direction?.trim()?.takeIf { it.isNotBlank() }
         if (goal != null) {
-            appendLine("My requested operation:")
+            appendLine(origin.label + ":")
             appendLine(goal.replace("\u0000", ""))
-        } else appendLine("Ask what filesystem operation I want.")
+        } else appendLine("Ask the user what filesystem operation they want.")
         appendLine("BEFORE producing a recipe, resolve material ambiguity and contradictions. " +
             "Ask focused questions only where a choice could change scope, targets, protections, " +
             "destructive effects, permissions, or feasibility. Never invent an answer.")
@@ -153,7 +153,7 @@ internal object AyaFilesystemDocument {
         appendLine("Do not request credentials, invent paths, issue shell commands, claim execution, " +
             "or promise rollback, atomicity, recovery or server features not supported by the host.")
         appendLine("Produce the exact importable recipe format or state why you cannot. " +
-            "I will manually import it using: " + task.importInstructions.trim())
+            "The user will manually import it using: " + task.importInstructions.trim())
         append("The host separately validates and previews targets, requires approval for destructive " +
             "actions, and rechecks prerequisites before execution.")
     }
