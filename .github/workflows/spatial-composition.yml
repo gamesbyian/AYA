@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'docs/spatial/**'
+      - 'tools/handoff_instructions.py'
+      - 'tools/render_spatial_brief.py'
       - 'tools/validate_spatial_composition.py'
       - 'tools/test_spatial_composition.py'
       - '.github/workflows/spatial-composition.yml'
@@ -11,6 +13,8 @@ on:
     branches: [main]
     paths:
       - 'docs/spatial/**'
+      - 'tools/handoff_instructions.py'
+      - 'tools/render_spatial_brief.py'
       - 'tools/validate_spatial_composition.py'
       - 'tools/test_spatial_composition.py'
       - '.github/workflows/spatial-composition.yml'
