@@ -2,6 +2,8 @@
 
 **Owner-approved, normative for packet authoring, 2026-12-31.** This applies across AYA modules whenever a handoff asks the receiving assistant to collect answers from the end user. It complements the [common packet standard](../packet/AUTHORING_STANDARD.md), [structured artifact profile](../STRUCTURED_ARTIFACT_HANDOFF.md) and [pre-handoff workflow composition](README.md). This is an instruction/authoring contract, not a new cross-platform questionnaire renderer, agent API or assurance that a recipient can render controls.
 
+Apply the [AYA message provenance](../packet/PROVENANCE.md) contract: introduce any host-originating questionnaire as the application's request, explain the decisions to the person without assuming they read the packet, and distinguish the person's actual submitted answers from defaults or suggestions. Do not infer personal preferences or authorization from prefilled controls or app-generated instructions.
+
 ## Discover, research, then ask
 
 - Define the user's outcome, the exact host-supported output contract and the decisions that genuinely affect it. Include source-backed host capabilities, stable question meanings, permitted values, prerequisites, conflicts and an explicit unknown/inapplicable state where relevant.
