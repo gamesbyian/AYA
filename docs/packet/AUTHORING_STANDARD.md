@@ -43,6 +43,10 @@ Make a **task-first quick reference** (short enough to fit a recipient's ordinar
 
 Whenever a task asks the receiving agent to interview the user, follow the [Agent-presented questionnaires](../workflow/AGENT_QUESTIONNAIRES.md) contract. Put its accessible interactive text/selection controls, functional submission and text fallback instructions in the actual task brief (including every offered compact variant). Research resolvable public facts first where appropriate; preserve uncertainty, optionality, review and local-only secrets. This applies across module profiles and does not depend on a shipping workflow composer or guarantee recipient UI capabilities.
 
+### Configurations needing authentication
+
+For any applicable structured-file task, use the [credential requirements and local completion convention](../STRUCTURED_ARTIFACT_HANDOFF.md#credential-requirements-and-local-completion) in the actual full/compact brief: no secret solicitation or output, actual host-owned local completion, supported nonsecret acquisition guidance, before-return explanation and optional nonsecret follow-up. Independent host validation binds real credential fields and recipients; imported guidance is never authority. Describe only installed features and never suggest placing secrets in interactive agent questionnaires.
+
 ## 5. Preserve meaning, dependencies and limits
 
 Compile a full profile or select stable IDs with `--select`; the compiler recursively includes dependencies plus each profile's `always_include` set. Fail on missing IDs, cycles, expired external facts, unidentifiable evidence or byte overflow. If a source claim changes, invalidate every dependent profile and held-out case. Keep the returned SHA-256 and source revision in QA records.
