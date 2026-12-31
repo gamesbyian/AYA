@@ -13,6 +13,8 @@
 
 This standard governs **what the developer writes and verifies before packaging the reference**, not what AYA measures after a user shares it. AYA hands off the question and guide and stops. It has no feedback/reply ingestion, session monitoring, resolution tracking, agent response grading, follow-up scheduling or production conversation analytics. All instructions to evaluate assistant answers refer only to *separate controlled developer/QA testing* using independently prepared questions and authorized sessions. They are not runtime requirements and must not justify collection of user conversations or post-handoff outcomes.
 
+**Incoming-message authorship:** Follow the shared [AYA message provenance](../packet/PROVENANCE.md) standard. A host-authored reference and task remain from the host even when shared by the human; distinguish actual user questions and choices, suggested defaults and mixed/unknown edits. The receiving agent should explain the host's request to the person without assuming prior knowledge or granting extra authority. This applies to help and all extension profiles, preserving the existing twelve-section guide envelope.
+
 ## 0. Core principles
 
 - **Facts over promotion.** Document observable, shipping behavior and its boundaries. Marketing copy does not explain what an app does.
